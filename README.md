@@ -1,37 +1,47 @@
 **English** · [Français](README.fr.md)
 
-**Anthony Hunt** · [Project page on ingevision.cloud](https://ingevision.cloud/?lang=en&p=revue-maquettes) · [LinkedIn](https://www.linkedin.com/in/anthony-hunt-3948a9196) · [GitHub profile](https://github.com/anthohunt)
+# Mockup review room
 
-> Showcase repository: the code and data of this project are private; this README describes it.
+**A client reviews the clickable mockup of their future app, and every remark becomes a numbered thread pinned to the screen element it is about.**
 
-# Mock-up review room
+![A client comments on a button, validates a fix, switches to the phone view and opens the tracking list](docs/demo.gif)
 
-The place where a client reviews the clickable mock-up of their future app: one address per project, every version kept on a timeline, comments pinned to the exact screen element or user story, and a checker that refuses a mock-up that does not follow the house template.
+*Screen recording of the real tool on a demo project with made-up data ("Biblio Quartier"). The interface is in French; captions are in English. [French captions](docs/demo.fr.gif).*
 
-## The problem
+Project page: [ingevision.cloud](https://ingevision.cloud/en/?p=revue-maquettes) · The code, the mockups and their comments are private; this repository describes the project.
 
-A mock-up sent as a loose file gets lost between emails: nobody knows which version the client looked at, the feedback arrives as a vague paragraph, and every new project reinvents its own review page. The coding agents that build the mock-ups also need a way in that does not involve knowing anyone's password.
+## Why
 
-## How it works
+A mockup sent as a file gets lost in email: nobody knows which version the client saw, feedback arrives as a vague paragraph, and each project reinvents its own review page. The AI agents that build the mockups also need a way to publish without holding anyone's password.
 
-- **One address per project**, behind a password door: one password for the owner, one per client. Passwords are only kept as salted hashes.
-- **Agents get a pass, not a password**: a 15-minute pass for a single project, never written down.
-- **One shared template** for every mock-up: a top band with the dated versions and a "now" marker, user journeys and stories on the left, the app in the middle, comments on the right; full screen, a built-in tutorial, and a phone layout where panels move below the app instead of covering it.
-- **Comments are anchored**: on a screen element, a section, a user story or a whole journey, in threads that stay with the version they were written on. "Comments done" notifies the builder by email.
-- **Every published version is kept** in git with a tag, so an earlier mock-up can always be reopened.
-- **A conformity checker** (read-only) opens the published mock-up like a client would and fails it on any gap: wrong address, outdated template, undated version, missing tutorial, a JavaScript error, horizontal scrolling on a 390-pixel phone screen.
+## What the client can do
 
-## What is built
+- **One link per project.** The client enters the project password, then a name and an email address. No account to create.
+- **Comment on anything.** In comment mode, click an element, a section or a user story, or select a sentence. Each remark is either a change request or a question, with screenshots if needed.
+- **Follow the status.** Each thread has a number and a status. A fixed thread waits for the client to validate it; clicking a thread opens its screen and highlights the element.
+- **Compare versions.** One tab per version; older versions stay online with their own threads. A switch shows the mockup in a 390-pixel phone frame.
+- **Accept or reject proposals.** Anything the AI adds without being asked is built switched off; the client tries it, then keeps it or not.
+- **Say "comments done".** One button sends me an email when the client has finished.
 
-In service since 8 November 2026, used for this website and for client projects. The template is versioned and every mock-up carries the version it was built with, so outdated copies are caught.
+## Architecture
 
-## What is public
+![Architecture: the client opens the nginx hub, which checks the project password with the password service and serves the mockups and the shared template; threads go to the comment service, which emails the owner; the AI mockup agent publishes each version on the hub and tags it in a private git archive](docs/architecture.svg)
 
-This page only. The mock-ups and comments belong to the projects reviewed.
+- **Hosting.** A single personal VPS, Docker behind Traefik: an nginx hub, a password service and a comment service (both in Python).
+- **Access.** One password per project and one for the owner, stored as salted hashes. AI agents get a short-lived access token (15 minutes by default), valid for one project and never stored.
+- **Shared template.** Every mockup loads the same versioned template. A read-only checker (Node.js, Playwright) opens the published mockup like a client would and fails it on any gap: wrong address, outdated template, undated version, missing tutorial, JavaScript error, horizontal scrolling on a 390-pixel screen.
+- **Version history.** Each published version is tagged in a private git archive, so an older mockup can always be reopened.
 
-## Tech stack
+## Status and limits
 
-- JavaScript and CSS (template and comment panel)
-- Node.js and Playwright (conformity checker)
-- nginx, Docker (password door and per-project hosting)
-- Python (publishing, passes, comment notifications)
+- **In use since 8 November 2026:** 10 projects and 43 archived versions as of 17 November 2026.
+- **No public demo.** Every project sits behind its password; the recording above is the only public view.
+- **One server.** No redundancy; the version archive in git is the backup.
+- **Code not published.** This repository holds the description, the recordings and the diagram only. Its CI checks that the README links, images and EN/FR versions stay consistent.
+
+## Author
+
+Designed, built and run by **Anthony Hunt**, AI engineer in Albi, France: product design, template, services, deployment and the agent workflow.
+[ingevision.cloud](https://ingevision.cloud/en/) (contact details on the site) · [LinkedIn](https://www.linkedin.com/in/anthony-hunt-3948a9196) · [GitHub](https://github.com/anthohunt)
+
+Text, recordings and diagram © Anthony Hunt, all rights reserved (see [LICENSE](LICENSE)).
